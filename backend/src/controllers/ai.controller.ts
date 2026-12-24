@@ -1,5 +1,4 @@
 import type { RequestHandler } from "express";
-import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { AppError } from "../utils/AppError.js";
 import {
@@ -7,22 +6,18 @@ import {
   saveResumeAnalysisResult,
 } from "../services/resume.service.js";
 import { getAiProvider } from "../services/ai/ai.service.js";
+import { createRateLimit } from "../middleware/rateLimit.middleware.js";
 
 export const analyzeSchema = z.object({
   resumeId: z.string().trim().min(1).max(100),
 });
 
-export const aiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
+export const aiLimiter = createRateLimit({
+  prefix: "resume-analyzer:ai",
   limit: 10,
-  standardHeaders: "draft-7",
-  legacyHeaders: false,
-  message: {
-    error: {
-      code: "RATE_LIMITED",
-      message: "Too many AI analysis requests. Try again later.",
-    },
-  },
+  window: "15 m",
+  key: (request) => request.auth?.sub ?? request.ip ?? "unknown",
+  message: "Too many AI analysis requests. Try again later.",
 });
 
 export const analyze: RequestHandler = async (request, response, next) => {

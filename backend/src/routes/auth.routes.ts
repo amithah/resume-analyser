@@ -1,5 +1,4 @@
 import { Router } from "express";
-import rateLimit from "express-rate-limit";
 import {
   login,
   loginSchema,
@@ -9,13 +8,15 @@ import {
 } from "../controllers/auth.controller.js";
 import { requireAuth } from "../middleware/auth.middleware.js";
 import { validateBody } from "../middleware/validate.middleware.js";
+import { createRateLimit } from "../middleware/rateLimit.middleware.js";
 
 const authRouter = Router();
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
+const authLimiter = createRateLimit({
+  prefix: "resume-analyzer:auth",
   limit: 20,
-  standardHeaders: "draft-7",
-  legacyHeaders: false,
+  window: "15 m",
+  key: (request) => request.ip || "unknown",
+  message: "Too many authentication attempts. Try again later.",
 });
 
 authRouter.post("/register", authLimiter, validateBody(registerSchema), register);

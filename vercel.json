@@ -1,9 +1,10 @@
 {
+  "installCommand": "npm install",
   "buildCommand": "npm run build --workspace @resume-analyzer/frontend",
   "outputDirectory": "frontend/dist",
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/:path((?!api/).*)",
       "destination": "/index.html"
     }
   ]

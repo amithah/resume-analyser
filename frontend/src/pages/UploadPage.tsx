@@ -22,8 +22,8 @@ export default function UploadPage() {
       toast.error("Only PDF and DOCX resume files are supported.");
       return;
     }
-    if (selected.size > 5 * 1024 * 1024) {
-      toast.error("Resume file must be 5 MB or smaller.");
+    if (selected.size > 4 * 1024 * 1024) {
+      toast.error("Resume file must be 4 MB or smaller.");
       return;
     }
     setFile(selected);
@@ -119,7 +119,7 @@ export default function UploadPage() {
                     Drag and drop a resume
                   </p>
                   <p className="mt-1 text-sm text-slate-500">
-                    PDF or DOCX · 5 MB maximum
+                    PDF or DOCX · 4 MB maximum
                   </p>
                   <Button
                     type="button"

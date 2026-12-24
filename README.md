@@ -24,14 +24,30 @@ Use an even-numbered Node.js LTS release for the best compatibility.
 The API health check is available at `http://localhost:4000/api/health`.
 The Vite development server runs at `http://localhost:5173`.
 
-### Deploy the frontend to Vercel
+### Deploy to Vercel
 
 Create a Vercel project with the repository root as its project root. The root
-`vercel.json` builds the Vite frontend into `frontend/dist` and rewrites page
-routes to `index.html`, so React Router routes continue to work after refresh.
-Set `VITE_API_URL` in the Vercel project environment to the deployed API URL.
-Deploy the Express API separately and set its `CLIENT_ORIGIN` to the Vercel
-frontend URL.
+`vercel.json` builds the Vite frontend into `frontend/dist`, serves the Express
+API from `api/[...path].ts`, and rewrites browser routes to `index.html`.
+The API and frontend therefore share the same origin; leave `VITE_API_URL`
+unset in Vercel so browser requests use relative `/api/...` URLs.
+
+Set these Vercel environment variables for Preview and Production:
+
+- `MONGODB_URI`, `MONGODB_DATABASE`, and a fresh `JWT_SECRET`
+- `OPENAI_API_KEY` and optionally `OPENAI_MODEL`
+- `CLIENT_ORIGIN` set to the frontend's Vercel origin
+- `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for shared API rate limits
+
+Use the Vercel Node.js 22 runtime. The API caches its MongoDB connection across
+warm invocations. Resume uploads are limited to 4 MB to stay below the
+serverless request-body limit; larger-file support should use direct object
+storage uploads.
+
+The SPA rewrite explicitly excludes `/api/*`, which is handled by the Express
+function. In Vercel, `VITE_API_URL` may be left unset so the frontend uses
+same-origin API requests. The local `.env.example` value is only for local
+development.
 
 ### MongoDB Atlas
 

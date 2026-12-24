@@ -4,7 +4,7 @@ import { AppError } from "../utils/AppError.js";
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  limits: { fileSize: 4 * 1024 * 1024, files: 1 },
   fileFilter: (_request, file, callback) => {
     const allowedMimeTypes = new Set([
       "application/pdf",
@@ -24,7 +24,7 @@ export const uploadResume = upload.single("resume");
 export const handleUploadErrors: ErrorRequestHandler = (error, _request, _response, next) => {
   if (error instanceof multer.MulterError) {
     if (error.code === "LIMIT_FILE_SIZE") {
-      next(new AppError(413, "Resume file must be 5 MB or smaller", "FILE_TOO_LARGE"));
+      next(new AppError(413, "Resume file must be 4 MB or smaller", "FILE_TOO_LARGE"));
       return;
     }
     next(new AppError(400, "The resume upload was invalid", "UPLOAD_ERROR"));
