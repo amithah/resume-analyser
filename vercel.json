@@ -1,0 +1,10 @@
+{
+  "buildCommand": "npm run build --workspace @resume-analyzer/frontend",
+  "outputDirectory": "frontend/dist",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
